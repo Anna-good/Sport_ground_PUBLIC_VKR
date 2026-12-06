@@ -17,7 +17,7 @@ from app.programs import router as programsRouter
 from app.venues import router as venuesRouter
 from app.administration import router as administrationRouter
 
-app = FastAPI(title="Площадка")
+app = FastAPI(title="Площадка", docs_url=None, redoc_url=None, openapi_url=None)
 app.middleware("http")(protectApi)
 app.include_router(authRouter)
 app.include_router(sessionRouter)
