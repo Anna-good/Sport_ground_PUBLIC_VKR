@@ -1,0 +1,37 @@
+/* Общая адаптация: планшет 640–1023 px, телефон ≤639 px */
+@media (min-width:640px) and (max-width:1023px){
+  .app .h1{font-size:34px}
+  .app .page{padding:24px 28px 40px}
+  .app .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .gs{grid-template-columns:minmax(0,1fr)}
+  .app .g3.tstack{grid-template-columns:minmax(0,1fr)}
+  .app .onlyP{display:none!important}
+}
+@media (max-width:639px){
+  .app .h1{font-size:27px}
+  .app .h2{font-size:18px}
+  .app{font-size:15px}
+  .app .page{padding:16px 16px calc(96px + env(safe-area-inset-bottom, 0px));gap:18px}
+  .app .g2{grid-template-columns:minmax(0,1fr)}
+  .app .g3{grid-template-columns:minmax(0,1fr)}
+  .app .g4{grid-template-columns:minmax(0,1fr)}
+  .app .gs{grid-template-columns:minmax(0,1fr)}
+  .app .g2.keep2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .g4.keep2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .hideP{display:none!important}
+  .app .onlyT{display:none!important}
+  .app .stackP{flex-direction:column;align-items:stretch}
+  .app .card{padding:16px;border-radius:16px}
+  .app .seg button{padding:0 11px;font-size:13px}
+  .app .btn.lg{padding:0 18px;font-size:16px;white-space:normal}
+  .app .ico.xl{width:60px;height:60px;border-radius:18px}
+  .app .ico.xl svg.i.xl{width:30px;height:30px}
+  .app .num.big{font-size:44px!important}
+  .app .row.center .btn{width:100%}
+  .app .screen{padding:16px 12px!important}
+  .app .main>.screen .rise{gap:12px!important}
+  .app .main>.screen .h1{font-size:22px!important}
+  .app .main>.screen .card{padding:12px}
+}
+@media (max-width:1023px){.app .onlyD{display:none!important}}
+@media (min-width:640px){.app .onlyP{display:none!important}}

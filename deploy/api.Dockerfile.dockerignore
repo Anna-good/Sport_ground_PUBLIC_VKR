@@ -1,0 +1,10 @@
+**
+!requirements.txt
+!app/
+!app/**
+!migrations/
+!migrations/**
+!alembic.ini
+!seed_restrictions.sql
+**/__pycache__/
+**/.env*

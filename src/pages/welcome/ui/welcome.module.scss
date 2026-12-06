@@ -1,0 +1,49 @@
+:global(.app) .welcomeScreen {
+  width: 100%;
+  min-height: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 28px;
+}
+
+.heroGrid { align-items: center; }
+.heroCopy { gap: 20px; }
+.description { max-width: 520px; font-size: 17px; }
+.previewProgress {
+  margin-top: 14px;
+  > i { width: 35%; }
+}
+.benefit { align-items: flex-start; }
+:global(.app) .legalLink { text-decoration: underline; }
+
+.heroPanel {
+  --floatDistance: 8px;
+  display: grid;
+  align-content: center;
+  min-height: 360px;
+  gap: calc(2 * var(--floatDistance));
+  padding: 24px;
+}
+
+.heroPanelCard {
+  width: 100%;
+  max-width: 340px;
+}
+
+.heroPanelCard:nth-child(2) { justify-self: end; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroPanelCard { animation: heroCardFloat 5s ease-in-out infinite; }
+  .heroPanelCard:nth-child(2) { animation-delay: -1.7s; }
+  .heroPanelCard:nth-child(3) { animation-delay: -3.4s; }
+}
+
+@keyframes heroCardFloat {
+  0%, 100% { transform: translateY(calc(-1 * var(--floatDistance))); }
+  50% { transform: translateY(var(--floatDistance)); }
+}
+
+@media (max-width: 1023px) {
+  .heroGrid { grid-template-columns: minmax(0, 1fr); }
+  .heroPanel { min-height: 0; }
+}

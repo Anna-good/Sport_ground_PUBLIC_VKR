@@ -1,0 +1,7 @@
+.spin{display:grid;place-items:center;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checklist :global(.row){transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.checklist :global(.row).pending{opacity:.45}
+:global(.ico).pop{animation:pop .45s var(--ease)}
+@keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none!important}}

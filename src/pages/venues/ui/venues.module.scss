@@ -1,0 +1,58 @@
+.venueFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.venueFilters > label:not(:global(.check)) {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+}
+
+.venueFilters > :is(:global(.check), button) {
+  display: flex;
+  align-items: center;
+  min-block-size: 52px;
+}
+
+.equipmentField {
+  position: relative;
+  display: grid;
+  row-gap: 16px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 18px;
+    inset-block-end: 24px;
+    width: 7px;
+    height: 7px;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+}
+
+.equipmentSelect:global(.input) {
+  appearance: none;
+  block-size: 52px;
+  padding-inline-end: 40px;
+}
+
+@media (max-width: 639px) {
+  .venueFilters > label:not(:global(.check)) { flex-basis: 100%; }
+}
+
+.venueCatalog {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.venueCatalogMap { min-width: 0; }
+@media (max-width: 800px) {
+  .venueCatalog { grid-template-columns: minmax(0, 1fr); }
+  .venueCatalogMap { grid-row: 1; }
+}

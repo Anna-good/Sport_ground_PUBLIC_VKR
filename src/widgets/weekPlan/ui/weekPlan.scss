@@ -1,0 +1,5 @@
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{border-radius:14px;border:2px solid var(--line);background:var(--surf);padding:10px 4px;text-align:center;font-weight:800;font-size:13px;display:flex;flex-direction:column;gap:6px;align-items:center;min-height:76px;justify-content:center}
+.day.done{background:var(--priSoft);border-color:transparent;color:var(--priInk)}
+.day.today{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day.rest{color:var(--muted);border-style:dashed}

@@ -1,0 +1,26 @@
+/* Анимации */
+/* анимации */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(.05);opacity:.4}to{transform:scaleY(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(31,79,209,.22)}50%{box-shadow:0 0 0 14px rgba(31,79,209,.06)}}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.rise>*{animation:rise .7s var(--ease) both}
+.rise>*:nth-child(2){animation-delay:.08s}
+.rise>*:nth-child(3){animation-delay:.16s}
+.rise>*:nth-child(4){animation-delay:.24s}
+.rise>*:nth-child(5){animation-delay:.32s}
+.rise>*:nth-child(n+6){animation-delay:.4s}
+.indet{position:relative;height:8px;border-radius:6px;background:var(--surf2);overflow:hidden}
+.indet i{position:absolute;top:0;bottom:0;width:30%;border-radius:6px;background:var(--pri);animation:slide 2.4s ease-in-out infinite}
+.breathe{animation:breathe 3.2s ease-in-out infinite}
+.floaty{animation:lift 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* исправления: высота экрана, центрирование, переполнение */
+.seg{overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.page,.main .col,.main .card{min-width:0}
+.card.removing{animation:fadeOut .35s var(--ease) forwards}
+@keyframes fadeOut{to{opacity:0;transform:translateX(16px) scale(.98)}}

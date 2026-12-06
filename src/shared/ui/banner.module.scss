@@ -1,0 +1,9 @@
+:global(.banner){display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1.5px solid;font-size:14.5px}
+:global(.banner) b{display:block;font-weight:800;font-size:15px}
+:global(.banner).warn{background:var(--warnSoft);color:var(--warnInk);border-color:var(--warnInk)}
+:global(.banner).err{background:var(--errSoft);color:var(--errInk);border-color:var(--errInk)}
+:global(.banner).ok{background:var(--priSoft);color:var(--priInk);border-color:var(--priInk)}
+:global(.banner).info{background:var(--infoSoft);color:var(--info);border-color:var(--info)}
+:global(.banner) .x{margin-left:auto;width:44px;height:44px;margin-top:-10px;margin-bottom:-10px;margin-right:-8px;border-radius:12px;display:grid;place-items:center;flex:none}
+:global(.banner) .x:hover{background:rgba(127,127,127,.2)}
+:global(.banner) :global(.btn){min-height:44px;padding:0 14px;font-size:14px}

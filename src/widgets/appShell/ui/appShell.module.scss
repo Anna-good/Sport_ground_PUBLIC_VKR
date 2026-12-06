@@ -1,0 +1,43 @@
+:global(.app) .navi,:global(.app) .tab{transition:background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease),transform .25s var(--ease),box-shadow .35s var(--ease)}
+/* навигация */
+.side{width:248px;flex:none;background:var(--surf);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.rail{width:96px;flex:none;background:var(--surf);border-right:1px solid var(--line);padding:18px 8px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.navi{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:14px;font-weight:700;color:var(--muted)}
+.navi:hover{background:var(--surf2);color:var(--ink)}
+.navi.on{background:var(--priSoft);color:var(--priInk)}
+.rail .navi{flex-direction:column;gap:3px;justify-content:center;padding:8px 2px;min-height:60px;font-size:12px;text-align:center}
+.top{display:flex;align-items:center;gap:12px;padding:16px 36px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.tabbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 6;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 20px 20px 0 0;
+  justify-content: space-around;
+  align-items: center;
+  padding: 4px max(2px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(2px, env(safe-area-inset-left, 0px));
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, .18);
+}
+:global(.app[data-theme='dark']) .tabbar {
+  background: var(--surf);
+  color: var(--ink);
+  border-block-start: 1px solid var(--line);
+}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:48px;min-height:52px;border-radius:14px;font-size:11px;font-weight:800;opacity:.78;padding:0 6px}
+.tab:hover{opacity:1}
+.tab.on{opacity:1;color:var(--sun)}
+.tab.mid{background:var(--acc);color:var(--onAcc);opacity:1;width:54px;height:54px;min-height:54px;border-radius:18px;margin-top:-22px;border:4px solid var(--bg)}
+
+.rail,.tabbar{display:none}
+@media (min-width:640px) and (max-width:1023px){.side{display:none}.rail{display:flex}}
+@media (max-width:639px){.side,.rail{display:none}.tabbar{display:flex}}
+.tabbar .tab{transition:opacity .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+.tabbar .tab:active{transform:scale(.94)}
+
+/* tabbar: центральная кнопка */
+.tab.mid span{display:none}
+
+@media (min-width:640px) and (max-width:1023px){:global(.app) .top{padding:14px 28px}}
+@media (max-width:639px){:global(.app) .top{padding:10px 16px;min-height:60px}}

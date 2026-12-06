@@ -1,0 +1,22 @@
+:global(.app) .workoutSyncStatus {
+  position: absolute;
+  inset-inline: 16px;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surf);
+  color: var(--ink);
+  box-shadow: 0 4px 16px #0002;
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  :global(.app) .workoutSyncStatus {
+    inset-block-end: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}

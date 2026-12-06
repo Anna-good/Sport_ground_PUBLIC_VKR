@@ -1,0 +1,5 @@
+/* анкета: карточки целей */
+.goal{display:flex;gap:14px;align-items:center;text-align:left;min-height:64px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--surf);width:100%;transition:border-color .3s var(--ease),background-color .3s var(--ease),transform .25s var(--ease)}
+.goal:hover{border-color:var(--ink)}
+.goal.on{border-color:var(--pri);background:var(--priSoft)}
+.goal:active{transform:scale(.99)}

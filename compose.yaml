@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: sport_ground
+      POSTGRES_USER: sport_app
+      POSTGRES_PASSWORD: local_dev_only
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - sport_data:/var/lib/postgresql/data
+
+volumes:
+  sport_data:

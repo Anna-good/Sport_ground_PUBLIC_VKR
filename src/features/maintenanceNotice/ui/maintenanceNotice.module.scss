@@ -1,0 +1,2 @@
+:global(.banner).maint{background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:0;border-width:0;justify-content:center;align-items:center;padding:12px 20px}
+@media (max-width:639px){:global(.app) :global(.banner).maint{padding:8px 12px;font-size:12.5px}:global(.app) :global(.banner).maint b{font-size:13px}}

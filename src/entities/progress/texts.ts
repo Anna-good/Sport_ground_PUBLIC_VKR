@@ -1,0 +1,22 @@
+export const texts = {
+  // progress
+  nedelya: "Неделя",
+  mesyats: "Месяц",
+  vsyoVremya: "Всё время",
+  trenirovokPoDnyam: "Тренировок по дням",
+  pn: "Пн",
+  vt: "Вт",
+  sr: "Ср",
+  cht: "Чт",
+  pt: "Пт",
+  sb: "Сб",
+  vs: "Вс",
+  trenirovokPoNedelyam: "Тренировок по неделям",
+  trenirovokPoMesyatsam: "Тренировок по месяцам",
+  maya: "Мая",
+  iyun: "Июн",
+  iyul: "Июл",
+  avg: "Авг",
+  sen: "Сен",
+  okt: "Окт",
+} as const;

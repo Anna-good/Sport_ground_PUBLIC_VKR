@@ -1,0 +1,18 @@
+/* Дизайн-токены и темы */
+.app{--r:20px;--rS:12px;--ease:cubic-bezier(.22,.7,.2,1);
+  position:relative;width:100%;height:100vh;height:100dvh;display:flex;overflow:hidden;box-sizing:border-box;
+  font-family:'Manrope',system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+.app[data-theme="light"]{--bg:#EFF3F1;--surf:#FFFFFF;--surf2:#E6EDE9;--ink:#0F1B17;--muted:#4C5D56;--line:#D3DDD8;
+  --pri:#0B7A5B;--onPri:#FFFFFF;--priSoft:#D3EEE3;--priInk:#07503B;
+  --acc:#C4410F;--onAcc:#FFFFFF;--accSoft:#FBE0D3;--accInk:#8A2C07;
+  --sun:#F4C430;--info:#1F4FD1;--infoSoft:#DCE5FB;--warnSoft:#FBEBC0;--warnInk:#5C4300;--errSoft:#FBDADA;--errInk:#8A1616;
+  --map:#DDE8E2;--road:#FFFFFF;--park:#BFE0CE;--water:#C5DAEC;--shadow:0 1px 2px rgba(15,27,23,.06),0 8px 24px rgba(15,27,23,.07)}
+.app[data-theme="dark"]{--bg:#0B1210;--surf:#141E1A;--surf2:#1C2A24;--ink:#E9F2EE;--muted:#9DB1A8;--line:#27372F;
+  --pri:#3DD6A0;--onPri:#04251A;--priSoft:#12392D;--priInk:#8FEBCB;
+  --acc:#FF8F63;--onAcc:#2B0E02;--accSoft:#3B2217;--accInk:#FFC3A8;
+  --sun:#F4C430;--info:#8CA8FF;--infoSoft:#18234A;--warnSoft:#3A2F0B;--warnInk:#F5D777;--errSoft:#3E1717;--errInk:#FFB0B0;
+  --map:#16231E;--road:#243630;--park:#173B2D;--water:#16304A;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+.app{transition:background-color .5s var(--ease),color .5s var(--ease)}
+.app .card,.app .btn,.app .chip,.app .input,.app .banner{transition:background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease),transform .25s var(--ease),box-shadow .35s var(--ease)}

@@ -1,0 +1,10 @@
+/* клякса на турнике на экране загрузки */
+.pull{width:100%;height:auto;overflow:visible;flex:none}
+.pull .bjump{animation:chin 2.6s ease-in-out infinite}
+.pull .arm{transform-origin:0 0;animation:armstretch 2.6s ease-in-out infinite}
+.pull .legs{transform-origin:120px 128px;animation:kick 2.6s ease-in-out infinite}
+.pull .bshadow{transform-box:fill-box;transform-origin:center}
+@keyframes chin{0%,8%,100%{transform:translateY(0)}42%,56%{transform:translateY(-50px)}92%{transform:translateY(0)}}
+@keyframes armstretch{0%,8%,100%{transform:scaleY(1)}42%,56%{transform:scaleY(.26)}92%{transform:scaleY(1)}}
+@keyframes kick{0%,8%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}42%,56%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.pull *{animation:none!important}}
