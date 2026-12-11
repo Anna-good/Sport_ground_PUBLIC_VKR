@@ -1,6 +1,5 @@
 import { texts } from '../texts';
 
-/** Демонстрационные площадки и примерное оснащение. */
 
 export type EquipmentKind = 'bar' | 'parallel' | 'machine' | 'monkey' | 'bench' | 'wall' | 'functional' | 'route';
 

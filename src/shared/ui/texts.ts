@@ -10,6 +10,6 @@ export const texts = {
   pokazatParol: "Показать пароль",
 
   // VideoModal
-  zdesBudetVideoSTekhnikoyVypolneniya: "Здесь будет видео с техникой выполнения (1 минута).",
+  videoNedostupno: "Видео для этого упражнения недоступно.",
   zakryt: "Закрыть",
 } as const;

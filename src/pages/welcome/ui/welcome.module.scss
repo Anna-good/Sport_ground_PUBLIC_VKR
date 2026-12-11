@@ -17,11 +17,10 @@
 :global(.app) .legalLink { text-decoration: underline; }
 
 .heroPanel {
-  --floatDistance: 8px;
   display: grid;
   align-content: center;
   min-height: 360px;
-  gap: calc(2 * var(--floatDistance));
+  gap: 16px;
   padding: 24px;
 }
 
@@ -31,17 +30,6 @@
 }
 
 .heroPanelCard:nth-child(2) { justify-self: end; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .heroPanelCard { animation: heroCardFloat 5s ease-in-out infinite; }
-  .heroPanelCard:nth-child(2) { animation-delay: -1.7s; }
-  .heroPanelCard:nth-child(3) { animation-delay: -3.4s; }
-}
-
-@keyframes heroCardFloat {
-  0%, 100% { transform: translateY(calc(-1 * var(--floatDistance))); }
-  50% { transform: translateY(var(--floatDistance)); }
-}
 
 @media (max-width: 1023px) {
   .heroGrid { grid-template-columns: minmax(0, 1fr); }

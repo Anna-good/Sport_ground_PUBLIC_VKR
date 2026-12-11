@@ -4,7 +4,7 @@ import { Map, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplib
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Block, LoadingState } from '@/shared/ui';
 import { useTheme } from '@/features/themeSwitch';
-import type { VenueGeoJSON, VenueMapBounds } from '@/entities/venue';
+import type { VenueGeoJSON, VenueMapBounds, VenuePoint } from '@/entities/venue';
 import styles from './moscowVenueMap.module.scss';
 import { MapCanvas } from './MapCanvas';
 import { texts } from '../texts';
@@ -17,10 +17,14 @@ const emptyFeatureCollection: VenueGeoJSON = { type: 'FeatureCollection', featur
 
 export function MoscowVenueMap({
   data,
+  nearbyPoint,
+  nearbyRadiusMeters,
   onVenue,
   onBoundsChange,
 }: {
   data: VenueGeoJSON | null | undefined;
+  nearbyPoint: VenuePoint | null;
+  nearbyRadiusMeters: number;
   onVenue: (id: number) => void;
   onBoundsChange: (bounds: VenueMapBounds) => void;
 }) {
@@ -147,6 +151,24 @@ export function MoscowVenueMap({
     setError(false);
     map.setStyle(styleUrl, { diff: false });
   }, [styleUrl, onVenue, onBoundsChange]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !nearbyPoint) return;
+
+    const { lat, lng } = nearbyPoint;
+    const maxMercatorLatitude = 85.05112878;
+    const latitude = Math.max(-maxMercatorLatitude, Math.min(maxMercatorLatitude, lat));
+    const latitudeDelta = nearbyRadiusMeters / 111_000;
+    const longitudeScale = Math.cos((Math.abs(latitude) + latitudeDelta) * Math.PI / 180);
+    const longitudeDelta = latitudeDelta / longitudeScale;
+
+    map.fitBounds(
+      [[lng - longitudeDelta, Math.max(-maxMercatorLatitude, latitude - latitudeDelta)],
+        [lng + longitudeDelta, Math.min(maxMercatorLatitude, latitude + latitudeDelta)]],
+      { padding: 32, duration: 0 },
+    );
+  }, [nearbyPoint, nearbyRadiusMeters, onVenue, onBoundsChange]);
 
   const showLoading = useMinimumLoading(!ready && !error);
   return (

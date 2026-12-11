@@ -94,18 +94,23 @@ def nearby(filters: Filters, page: Annotated[int, Query(ge=1)] = 1):
 @router.get("/map", name="map_venues")
 def mapVenues(
     filters: Filters,
-    west: Annotated[float, Query(ge=-180, le=180)],
-    south: Annotated[float, Query(ge=-90, le=90)],
-    east: Annotated[float, Query(ge=-180, le=180)],
-    north: Annotated[float, Query(ge=-90, le=90)],
+    west: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    south: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    east: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    north: Annotated[float | None, Query(ge=-90, le=90)] = None,
 ):
-    if not (0 < east - west <= 8 and 0 < north - south <= 4):
-        raise HTTPException(422, detail="Выберите меньшую область на карте.")
+    boundsClause = ""
+    if None not in (west, south, east, north):
+        if not (0 < east - west <= 8 and 0 < north - south <= 4):
+            raise HTTPException(422, detail="Выберите меньшую область на карте.")
+        boundsClause = "AND ST_Intersects(v.location::geometry, ST_MakeEnvelope(:west, :south, :east, :north, 4326))"
+    elif any(bound is not None for bound in (west, south, east, north)) or filters["lat"] is None:
+        raise HTTPException(422, detail="Укажите все границы карты или координаты для поиска рядом.")
     with engine.connect() as connection:
         rows = connection.execute(text(f"""
             SELECT v.id, ST_X(v.location::geometry) AS lng, ST_Y(v.location::geometry) AS lat
             {filteredVenues}
-                AND ST_Intersects(v.location::geometry, ST_MakeEnvelope(:west, :south, :east, :north, 4326))
+            {boundsClause}
             ORDER BY v.id
             LIMIT :limit
         """), {**filters, "west": west, "south": south, "east": east, "north": north,

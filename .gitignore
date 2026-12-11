@@ -30,5 +30,3 @@ __pycache__/
 
 # Локальная выгрузка Overpass, если её скопируют в проект
 equipment-overpass.json
-# Hostname configured on the deployment server
-/deploy/publicHost

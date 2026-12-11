@@ -45,7 +45,7 @@
 | Адрес | Экран |
 |---|---|
 | `/#/` | Приветствие при запуске приложения |
-| `/#/loading?hold` | Демонстрационный экран загрузки |
+| `/#/loading?hold` | Экран загрузки с ручным переходом |
 | `/#/welcome`, `/#/login`, `/#/register`, `/#/legal?doc=0..2`, `/#/onboarding?step=1..5` | Вход в приложение |
 | `/#/home`, `/#/venues`, `/#/venues/:id`, `/#/exercises`, `/#/exercises/:id` | Основные экраны |
 | `/#/workout`, `/#/rate`, `/#/progress`, `/#/profile`, `/#/admin`, `/#/banners` | Тренировка и профиль |

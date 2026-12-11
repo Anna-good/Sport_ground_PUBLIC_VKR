@@ -11,6 +11,8 @@ import { VenueCatalog } from './VenueCatalog';
 import { CatalogMap } from './CatalogMap';
 import { texts } from '../texts';
 
+const nearbyRadiusMeters = 3000;
+
 type EquipmentType = { code: string; name: string };
 
 export function VenuesPage() {
@@ -35,12 +37,13 @@ export function VenuesPage() {
   if (point) {
     filters.set('lat', String(point.lat));
     filters.set('lng', String(point.lng));
+    filters.set('radius', String(nearbyRadiusMeters));
   }
   const mapFilters = new URLSearchParams(filters);
-  if (mapBounds) {
+  if (!point && mapBounds) {
     for (const [key, value] of Object.entries(mapBounds)) mapFilters.set(key, value.toFixed(6));
   }
-  const mapKey = mapBounds ? mapFilters.toString() : null;
+  const mapKey = point || mapBounds ? mapFilters.toString() : null;
   filters.set('page', String(page));
   const listKey = filters.toString();
 
@@ -105,14 +108,14 @@ export function VenuesPage() {
       ({ coords }) => {
         setPoint({ lat: coords.latitude, lng: coords.longitude });
         setPage(1);
-        setMessage(texts.ploschadkiVRadiuse5Km);
+        setMessage(texts.ploschadkiVRadiuse(nearbyRadiusMeters / 1000));
         setLocationPending(false);
       },
       () => {
         setMessage(texts.geolokatsiyaNedostupnaVyberitePloschadkuIzSpiska);
         setLocationPending(false);
       },
-      { timeout: 10000 },
+      { timeout: 15000, enableHighAccuracy: true, maximumAge: 0 },
     );
   }
 
@@ -185,7 +188,13 @@ export function VenuesPage() {
         </Stack>
 
         <CatalogMap>
-          <MoscowVenueMap data={map?.data} onVenue={openVenue} onBoundsChange={setMapBounds} />
+          <MoscowVenueMap
+            data={mapResult?.data}
+            nearbyPoint={point}
+            nearbyRadiusMeters={nearbyRadiusMeters}
+            onVenue={openVenue}
+            onBoundsChange={setMapBounds}
+          />
           {mapResult?.data?.truncated && <p role="status">{texts.priblizteKartuChtobyUvidetVsePloschadki}</p>}
           {mapResult && !mapResult.data && <p role="alert">{texts.neUdalosZagruzitTochkiVyberitePloschadku}</p>}
         </CatalogMap>

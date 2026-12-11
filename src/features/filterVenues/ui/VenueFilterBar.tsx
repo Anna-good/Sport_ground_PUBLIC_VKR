@@ -1,5 +1,5 @@
 import { equipmentFilters, type EquipmentKind } from '@/entities/venue';
-import { HorizontalScroll, Inline, Banner, Icon, SearchField } from '@/shared/ui';
+import { HorizontalScroll, Inline, Icon, SearchField } from '@/shared/ui';
 import { texts } from '../texts';
 
 interface Props {
@@ -26,10 +26,6 @@ export function VenueFilterBar({ query, onQuery, filter, onFilter, near, onNear 
         >
           <Icon name="pin" size="s" />{texts.ryadomSoMnoy}</button>
       </Inline>
-
-      {near && (
-        <Banner tone="info" icon="info">{texts.demoGeolokatsiyaNeZaprashivaetsyaPloschadkiOtsortirovany}</Banner>
-      )}
 
       <HorizontalScroll role="group" aria-label={texts.filtrPoOborudovaniyu}>
         {equipmentFilters.map((f) => (

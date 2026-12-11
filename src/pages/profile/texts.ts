@@ -25,7 +25,7 @@ export const texts = {
   dannyeIDokumenty: "Данные и документы",
   soglashenieIPolitikaObrabotkiDannykh: "Соглашение и политика обработки данных",
   ustanovkaNaGlavnyyEkran: "Установка на главный экран",
-  chromeIEdgeMenyuBrauzeraUstanovit: "Chrome и Edge: меню браузера → «Установить приложение». Safari на iPhone: «Поделиться» → «На экран “Домой”». В макете service worker не подключён, поэтому офлайн-режим пока демонстрационный.",
+  chromeIEdgeMenyuBrauzeraUstanovit: "Chrome и Edge: меню браузера → «Установить приложение». Safari на iPhone: «Поделиться» → «На экран “Домой”». Чтобы открыть тренировку без сети, заранее сохраните программу на главной странице.",
   upravlenieKatalogom: "Управление каталогом",
   obezlichennayaStatistika: "Обезличенная статистика",
   vykhodim: "Выходим…",

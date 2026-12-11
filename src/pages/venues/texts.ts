@@ -3,7 +3,7 @@ export const texts = {
   ploschadki: "Площадки",
   geolokatsiyaNedostupnaVyberitePloschadkuIzSpiska: "Геолокация недоступна. Выберите площадку из списка.",
   opredelyaemMestopolozhenie: "Определяем местоположение…",
-  ploschadkiVRadiuse5Km: "Площадки в радиусе 5 км.",
+  ploschadkiVRadiuse: (km: number) => `Площадки в радиусе ${km} км.`,
   sportivnyePloschadki: "Спортивные площадки",
   ulitsa: "Улица",
   oborudovanie: "Оборудование",
