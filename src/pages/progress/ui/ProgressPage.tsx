@@ -10,6 +10,7 @@ import { calendarWeeks } from '../model/calendarWeeks';
 
 const periods = [[1, texts.nedelya], [5, texts.mesyats], [13, texts.triMesyatsa]] as const;
 const weekDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
+const exactDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 const score = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
 
 export function ProgressPage() {
@@ -83,7 +84,8 @@ export function ProgressPage() {
     const metric = entry.metrics.find((item) => item.id === selected);
     return metric ? [{ ...metric, date: entry.completed_at }] : [];
   }).slice(0, 8).reverse();
-  const activeWeeks = weeks.filter((week) => week.count > 0).length;
+  const activeWeeks = weeks.filter((week) => week.count > 0);
+  const latestWorkout = activeWeeks[activeWeeks.length - 1]?.latestCompletedAt;
 
   return (
     <Page className="rise">
@@ -105,15 +107,17 @@ export function ProgressPage() {
           </Inline>
           <section className="card col g8">
             <h2 className="h3">{texts.regulyarnost}</h2>
-            <p>{texts.nedelSTrenirovkami}{activeWeeks}{texts.iz}{weeks.length}</p>
+            <p>{texts.nedelSTrenirovkami}{activeWeeks.length}{texts.iz}{weeks.length}</p>
+            {latestWorkout != null && <p className="small muted">{texts.latestWorkout(exactDate.format(latestWorkout))}</p>}
             <p className="small muted">{texts.weeklyIntensity}</p>
             <BarChart
               values={weeks.map((week) => week.averageRpe)}
-              labels={weeks.map((week) => weekDate.format(week.start))}
+              labels={weeks.map((week) => weekDate.format(week.latestCompletedAt ?? week.start))}
               maxValue={10}
+              showEmptyMarker
               ariaLabel={texts.weeklyIntensity}
               valueLabels={weeks.map((week) => week.count
-                ? texts.weekSummary(week.count, score.format(week.averageRpe))
+                ? texts.weekSummary(weekDate.format(week.start), week.count, score.format(week.averageRpe))
                 : texts.emptyWeek)}
             />
           </section>

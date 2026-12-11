@@ -7,10 +7,11 @@ interface BarChartProps {
   ariaLabel: string;
   maxValue?: number;
   valueLabels?: string[];
+  showEmptyMarker?: boolean;
 }
 
 /** Столбчатая диаграмма; последний столбец подсвечен акцентным цветом. */
-export function BarChart({ values, labels, ariaLabel, maxValue, valueLabels }: BarChartProps) {
+export function BarChart({ values, labels, ariaLabel, maxValue, valueLabels, showEmptyMarker }: BarChartProps) {
   const max = Math.max(maxValue ?? Math.max(...values), 1);
   const descriptions = values.map((value, index) => `${labels[index]} — ${valueLabels?.[index] ?? value}`);
 
@@ -19,10 +20,10 @@ export function BarChart({ values, labels, ariaLabel, maxValue, valueLabels }: B
       {values.map((value, i) => (
         <div className={styles.column} key={i} title={descriptions[i]}>
           <div className={styles.track}>
-            {value > 0 && (
+            {value > 0 ? (
               <i className={i === values.length - 1 ? styles.a : ''}
                 style={{ height: `${Math.min(value / max, 1) * 100}%` }} />
-            )}
+            ) : showEmptyMarker && <i className={styles.emptyMarker} />}
           </div>
           <span>{labels[i]}</span>
         </div>

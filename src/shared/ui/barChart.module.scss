@@ -46,6 +46,13 @@
   animation: grow .9s var(--ease) both;
 }
 
+.track .emptyMarker {
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--muted);
+  animation: none;
+}
+
 .track i.a { background: var(--acc); }
 
 @keyframes grow{from{transform:scaleY(.05);opacity:.4}to{transform:scaleY(1);opacity:1}}
