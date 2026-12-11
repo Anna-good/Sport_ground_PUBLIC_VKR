@@ -3,15 +3,19 @@ import { SessionPrompt } from '@/widgets/sessionPrompt';
 import { getLocalWorkoutHistory, getWorkoutHistory, mergeWorkoutHistory, ProgrammeRequestError, type WorkoutHistoryEntry } from '@/entities/workout';
 import { WorkoutJournal } from '@/widgets/workoutJournal';
 import { syncEvent } from '@/shared/offline';
-import { usePageTitle } from '@/shared/lib';
+import { useNow, usePageTitle } from '@/shared/lib';
 import { Inline, Page, SegmentedControl, BarChart, LoadingState } from '@/shared/ui';
 import { texts } from '../texts';
+import { calendarWeeks } from '../model/calendarWeeks';
 
-const periods = [[7, texts.nedelya], [30, texts.mesyats], [90, texts.triMesyatsa]] as const;
+const periods = [[1, texts.nedelya], [5, texts.mesyats], [13, texts.triMesyatsa]] as const;
+const weekDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
+const score = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
 
 export function ProgressPage() {
   usePageTitle(texts.progress);
-  const [days, setDays] = useState<number>(30);
+  const [weekCount, setWeekCount] = useState<number>(5);
+  const now = useNow(true, 60_000);
   const [history, setHistory] = useState<WorkoutHistoryEntry[]>();
   const [error, setError] = useState('');
   const [guest, setGuest] = useState(false);
@@ -71,7 +75,7 @@ export function ProgressPage() {
   }, []);
 
   const showLoading = !history && !guest && !error;
-  const entries = history?.filter((item) => Date.parse(item.completed_at) >= Date.now() - days * 86_400_000) ?? [];
+  const { entries, weeks } = calendarWeeks(history ?? [], new Date(now), weekCount);
   const rated = entries.reduce((sum, entry) => sum + entry.rpe, 0);
   const exercises = new Map(entries.flatMap((entry) => entry.metrics.map((item) => [item.id, item.name] as const)));
   const selected = exercises.has(exercise) ? exercise : exercises.keys().next().value;
@@ -79,19 +83,7 @@ export function ProgressPage() {
     const metric = entry.metrics.find((item) => item.id === selected);
     return metric ? [{ ...metric, date: entry.completed_at }] : [];
   }).slice(0, 8).reverse();
-  const dateLabel = (at: string) => new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-  const buckets = Array.from({ length: Math.ceil(days / 7) }, (_, index) => {
-    const now = Date.now();
-    const end = now - index * 7 * 86_400_000;
-    const start = Math.max(now - days * 86_400_000, end - 7 * 86_400_000);
-    return { label: dateLabel(new Date(start).toISOString()),
-      count: entries.filter((entry) => {
-        const date = Date.parse(entry.completed_at);
-        return date >= start && (index === 0 ? date <= end : date < end);
-      }).length,
-    };
-  }).reverse();
-  const activeWeeks = buckets.filter((week) => week.count > 0).length;
+  const activeWeeks = weeks.filter((week) => week.count > 0).length;
 
   return (
     <Page className="rise">
@@ -103,8 +95,8 @@ export function ProgressPage() {
         <>
           <SegmentedControl role="group" aria-label={texts.period}>
             {periods.map(([value, label]) => (
-              <button type="button" key={value} aria-pressed={days === value}
-                className={days === value ? 'on' : ''} onClick={() => setDays(value)}>{label}</button>
+              <button type="button" key={value} aria-pressed={weekCount === value}
+                className={weekCount === value ? 'on' : ''} onClick={() => setWeekCount(value)}>{label}</button>
             ))}
           </SegmentedControl>
           <Inline className="wrap g8">
@@ -113,9 +105,17 @@ export function ProgressPage() {
           </Inline>
           <section className="card col g8">
             <h2 className="h3">{texts.regulyarnost}</h2>
-            <p>{texts.nedelSTrenirovkami}{activeWeeks}{texts.iz}{buckets.length}</p>
-            <BarChart values={buckets.map((week) => week.count)} labels={buckets.map((week) => week.label)}
-              ariaLabel={texts.chisloZavershyonnykhTrenirovokPoNedelyam} />
+            <p>{texts.nedelSTrenirovkami}{activeWeeks}{texts.iz}{weeks.length}</p>
+            <p className="small muted">{texts.weeklyIntensity}</p>
+            <BarChart
+              values={weeks.map((week) => week.averageRpe)}
+              labels={weeks.map((week) => weekDate.format(week.start))}
+              maxValue={10}
+              ariaLabel={texts.weeklyIntensity}
+              valueLabels={weeks.map((week) => week.count
+                ? texts.weekSummary(week.count, score.format(week.averageRpe))
+                : texts.emptyWeek)}
+            />
           </section>
           {series.length > 0 && (
             <section className="card col g8">
@@ -127,7 +127,7 @@ export function ProgressPage() {
                 </select>
               </label>
               <p>{texts.luchshiyPodkhodZaZanyatie}{series[0].unit === 'seconds' ? texts.sekundy : texts.povtoreniya}</p>
-              <BarChart values={series.map((entry) => entry.best)} labels={series.map((entry) => dateLabel(entry.date))}
+              <BarChart values={series.map((entry) => entry.best)} labels={series.map((entry) => weekDate.format(new Date(entry.date)))}
                 ariaLabel={texts.rezultatLuchshegoPodkhodaPoZanyatiyam} />
             </section>
           )}

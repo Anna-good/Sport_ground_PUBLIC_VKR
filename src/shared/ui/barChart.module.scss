@@ -5,7 +5,7 @@
   height: 160px;
 }
 
-.bars > div {
+.column {
   flex: 1 1 0;
   min-inline-size: 0;
   display: flex;
@@ -28,16 +28,24 @@
   overflow-wrap: anywhere;
 }
 
-.bars i {
+.track {
+  flex: 1 1 0;
+  min-block-size: 0;
+  inline-size: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.track i {
   display: block;
   width: 100%;
-  min-height: 6px;
+  flex: none;
   border-radius: 8px 8px 3px 3px;
   background: var(--pri);
   transform-origin: bottom;
   animation: grow .9s var(--ease) both;
 }
 
-.bars i.a { background: var(--acc); }
+.track i.a { background: var(--acc); }
 
 @keyframes grow{from{transform:scaleY(.05);opacity:.4}to{transform:scaleY(1);opacity:1}}
