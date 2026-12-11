@@ -3,18 +3,18 @@ import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { flushWorkouts, syncEvent, syncTag } from '../shared/offline';
 
-precacheAndRoute(self.__WB_MANIFEST);
-cleanupOutdatedCaches();
-self.skipWaiting();
-clientsClaim();
-
 registerRoute(new NavigationRoute(async ({ request }) => {
   try {
-    return await fetch(request);
+    return await fetch(request, { cache: 'no-cache' });
   } catch {
     return (await matchPrecache('index.html')) || Response.error();
   }
 }, { denylist: [/^\/api\//] }));
+
+precacheAndRoute(self.__WB_MANIFEST);
+cleanupOutdatedCaches();
+self.skipWaiting();
+clientsClaim();
 
 self.addEventListener('sync', (event) => {
   if (event.tag === syncTag) {
