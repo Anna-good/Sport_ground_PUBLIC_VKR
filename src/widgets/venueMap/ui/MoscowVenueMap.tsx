@@ -1,6 +1,6 @@
 import { useMinimumLoading } from '@/shared/lib';
 import { useEffect, useRef, useState } from 'react';
-import { Map, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { Map, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Block, LoadingState } from '@/shared/ui';
 import { useTheme } from '@/features/themeSwitch';
@@ -19,12 +19,16 @@ export function MoscowVenueMap({
   data,
   nearbyPoint,
   nearbyRadiusMeters,
+  locationLabel,
+  onManualLocation,
   onVenue,
   onBoundsChange,
 }: {
   data: VenueGeoJSON | null | undefined;
   nearbyPoint: VenuePoint | null;
   nearbyRadiusMeters: number;
+  locationLabel: string;
+  onManualLocation?: (point: VenuePoint) => void;
   onVenue: (id: number) => void;
   onBoundsChange: (bounds: VenueMapBounds) => void;
 }) {
@@ -157,6 +161,12 @@ export function MoscowVenueMap({
     if (!map || !nearbyPoint) return;
 
     const { lat, lng } = nearbyPoint;
+    const element = document.createElement('span');
+    element.className = styles.locationMarker;
+    element.setAttribute('role', 'img');
+    element.setAttribute('aria-label', locationLabel);
+    element.title = locationLabel;
+    const marker = new Marker({ element }).setLngLat([lng, lat]).addTo(map);
     const maxMercatorLatitude = 85.05112878;
     const latitude = Math.max(-maxMercatorLatitude, Math.min(maxMercatorLatitude, lat));
     const latitudeDelta = nearbyRadiusMeters / 111_000;
@@ -168,13 +178,20 @@ export function MoscowVenueMap({
         [lng + longitudeDelta, Math.min(maxMercatorLatitude, latitude + latitudeDelta)]],
       { padding: 32, duration: 0 },
     );
-  }, [nearbyPoint, nearbyRadiusMeters, onVenue, onBoundsChange]);
+    return () => { marker.remove(); };
+  }, [nearbyPoint, nearbyRadiusMeters, locationLabel, onVenue, onBoundsChange]);
 
   const showLoading = useMinimumLoading(!ready && !error);
   return (
     <section className={styles.moscowVenueMap} aria-label={texts.kartaPloschadok}>
+      {onManualLocation && !showLoading && !error && (
+        <button type="button" className="btn ghost" onClick={() => {
+          const center = mapRef.current?.getCenter().wrap();
+          if (center) onManualLocation({ lat: center.lat, lng: center.lng });
+        }}>{texts.useMapCenter}</button>
+      )}
       {error && !showLoading && <p role="status">{texts.neUdalosZagruzitKartuPolnostyuMozhno}</p>}
-      <Block className={styles.mapFrame}>
+      <Block className={styles.mapFrame} data-choosing-center={Boolean(onManualLocation && !showLoading && !error) || undefined}>
         <MapCanvas ref={container} data-loading={showLoading || undefined} />
         {showLoading && <LoadingState message={texts.zagruzhaemKartu} fill />}
       </Block>

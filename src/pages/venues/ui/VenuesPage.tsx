@@ -25,6 +25,8 @@ export function VenuesPage() {
   const [equipmentTypes, setEquipmentTypes] = useState<EquipmentType[]>([]);
   const [equipmentError, setEquipmentError] = useState(false);
   const [message, setMessage] = useState('');
+  const [manualAvailable, setManualAvailable] = useState(false);
+  const [manualPoint, setManualPoint] = useState(false);
   const [locationPending, setLocationPending] = useState(false);
 
   const query = params.get('q') ?? '';
@@ -99,6 +101,7 @@ export function VenuesPage() {
 
   async function locate() {
     if (!window.isSecureContext || !navigator.geolocation) {
+      setManualAvailable(true);
       setMessage(texts.geolokatsiyaNedostupnaVyberitePloschadkuIzSpiska);
       return;
     }
@@ -107,11 +110,14 @@ export function VenuesPage() {
     setMessage(texts.opredelyaemMestopolozhenie);
     try {
       const { coords } = await locateNearby(navigator.geolocation);
+      setManualAvailable(false);
+      setManualPoint(false);
       setPoint({ lat: coords.latitude, lng: coords.longitude });
       setPage(1);
       const radius = nearbyRadiusMeters / 1000;
       setMessage(coords.accuracy >= nearbyRadiusMeters ? texts.nearApproximate(radius) : texts.ploschadkiVRadiuse(radius));
     } catch (error) {
+      setManualAvailable(true);
       const code = locationErrorCode(error);
       setMessage(code === 1 ? texts.locationPermissionDenied
         : code === 3 ? texts.locationTimeout : texts.locationUnavailable);
@@ -157,6 +163,7 @@ export function VenuesPage() {
         )}
       </VenueFilters>
       {message && <p role="status">{message}</p>}
+      {manualAvailable && !locationPending && <p className="small muted">{texts.manualLocationHint}</p>}
       {equipmentError && <p role="alert">{texts.neUdalosZagruzitFiltrOborudovaniya}</p>}
 
       <VenueCatalog>
@@ -195,6 +202,14 @@ export function VenuesPage() {
             data={mapResult?.data}
             nearbyPoint={point}
             nearbyRadiusMeters={nearbyRadiusMeters}
+            locationLabel={manualPoint ? texts.mapSearchPoint : texts.yourLocation}
+            onManualLocation={manualAvailable && !locationPending ? (location) => {
+              setManualAvailable(false);
+              setManualPoint(true);
+              setPoint(location);
+              setPage(1);
+              setMessage(texts.nearManual(nearbyRadiusMeters / 1000));
+            } : undefined}
             onVenue={openVenue}
             onBoundsChange={setMapBounds}
           />

@@ -13,9 +13,9 @@ function readPosition(geolocation: Geolocation, options: PositionOptions) {
 
 export async function locateNearby(geolocation: Geolocation): Promise<GeolocationPosition> {
   try {
-    return await readPosition(geolocation, { timeout: 8_000, maximumAge: 60_000 });
+    return await readPosition(geolocation, { timeout: 12_000, maximumAge: 60_000 });
   } catch (error) {
     if (locationErrorCode(error) === permissionDenied) throw error;
-    return readPosition(geolocation, { timeout: 18_000, maximumAge: 60_000, enableHighAccuracy: true });
+    return readPosition(geolocation, { timeout: 25_000, maximumAge: 300_000, enableHighAccuracy: true });
   }
 }

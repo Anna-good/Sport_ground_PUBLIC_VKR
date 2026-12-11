@@ -1,4 +1,8 @@
 export const texts = {
+  yourLocation: "Ваше местоположение",
+  mapSearchPoint: "Выбранная точка поиска",
+  manualLocationHint: "Переместите карту так, чтобы нужное место оказалось в центре, и нажмите «Искать от центра карты».",
+  nearManual: (km: number) => `Площадки в радиусе ${km} км от выбранной точки.`,
   // VenuesPage
   ploschadki: "Площадки",
   geolokatsiyaNedostupnaVyberitePloschadkuIzSpiska: "Геолокация недоступна. Выберите площадку из списка.",
