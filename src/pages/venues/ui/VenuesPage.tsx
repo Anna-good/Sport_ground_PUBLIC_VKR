@@ -10,6 +10,7 @@ import { VenueFilters } from './VenueFilters';
 import { VenueCatalog } from './VenueCatalog';
 import { CatalogMap } from './CatalogMap';
 import { texts } from '../texts';
+import { locateNearby, locationErrorCode } from '../model/locateNearby';
 
 const nearbyRadiusMeters = 3000;
 
@@ -96,27 +97,27 @@ export function VenuesPage() {
     }, { replace: true });
   }
 
-  function locate() {
-    if (!navigator.geolocation) {
+  async function locate() {
+    if (!window.isSecureContext || !navigator.geolocation) {
       setMessage(texts.geolokatsiyaNedostupnaVyberitePloschadkuIzSpiska);
       return;
     }
 
     setLocationPending(true);
     setMessage(texts.opredelyaemMestopolozhenie);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setPoint({ lat: coords.latitude, lng: coords.longitude });
-        setPage(1);
-        setMessage(texts.ploschadkiVRadiuse(nearbyRadiusMeters / 1000));
-        setLocationPending(false);
-      },
-      () => {
-        setMessage(texts.geolokatsiyaNedostupnaVyberitePloschadkuIzSpiska);
-        setLocationPending(false);
-      },
-      { timeout: 15000, enableHighAccuracy: true, maximumAge: 0 },
-    );
+    try {
+      const { coords } = await locateNearby(navigator.geolocation);
+      setPoint({ lat: coords.latitude, lng: coords.longitude });
+      setPage(1);
+      const radius = nearbyRadiusMeters / 1000;
+      setMessage(coords.accuracy >= nearbyRadiusMeters ? texts.nearApproximate(radius) : texts.ploschadkiVRadiuse(radius));
+    } catch (error) {
+      const code = locationErrorCode(error);
+      setMessage(code === 1 ? texts.locationPermissionDenied
+        : code === 3 ? texts.locationTimeout : texts.locationUnavailable);
+    } finally {
+      setLocationPending(false);
+    }
   }
 
   const current = list?.key === listKey ? list : undefined;
@@ -162,7 +163,9 @@ export function VenuesPage() {
         <Stack className="g8" aria-label={texts.spisokPloschadok}>
           {showLoading && <LoadingState message={texts.zagruzhaemPloschadki} />}
           {!showLoading && current && !data && <p role="alert">{texts.neUdalosZagruzitSpisokPloschadok}</p>}
-          {data?.total === 0 && <p>{texts.poVybrannymFiltramPloschadokNet}</p>}
+          {data?.total === 0 && (
+            <p>{point ? texts.noNearbyVenues(nearbyRadiusMeters / 1000) : texts.poVybrannymFiltramPloschadokNet}</p>
+          )}
           {data?.items.map((venue) => (
             <Link key={venue.id} className="card col g8" to={routes.venue(String(venue.id))}>
               <b>{venue.name}</b>
