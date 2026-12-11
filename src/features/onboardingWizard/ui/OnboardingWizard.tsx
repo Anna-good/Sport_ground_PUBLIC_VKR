@@ -15,6 +15,7 @@ import { routes } from '@/shared/config';
 import { ProgressTrack, Card, Fill, Grid, Inline, Stack, Banner, Icon, Logo, type IconName, LoadingState } from '@/shared/ui';
 import { texts } from '../texts';
 
+const maxDisplayNameLength = 30;
 const freqs = [1, 2, 3, 4, 5];
 const durs = [20, 30, 45, 60];
 const selfTestFields = [
@@ -43,6 +44,8 @@ export function OnboardingWizard() {
   const [dur, setDur] = useState(30);
   const [restr, setRestr] = useState<number[]>([]);
   const [year, setYear] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [displayNameError, setDisplayNameError] = useState('');
   const [yearError, setYearError] = useState('');
   const [tests, setTests] = useState({ push: '', squat: '', pull: '', plank: '' });
 
@@ -65,6 +68,7 @@ export function OnboardingWizard() {
         setFreq(profile.sessions_per_week);
         setDur(profile.session_minutes);
         setYear(String(profile.birth_year));
+        setDisplayName(profile.display_name ?? '');
         setRestr(profile.restriction_codes.map((code) => profileRestrictions.indexOf(code)));
         setParQAcknowledged(profile.par_q_acknowledged);
         setSavedLevel(profile.fitness_level);
@@ -101,8 +105,17 @@ export function OnboardingWizard() {
     return true;
   };
 
+  function validatePersonalDetails() {
+    const yearValid = validateYear();
+    const length = Array.from(displayName.trim()).length;
+    const nameError = length === 0 ? texts.displayNameRequired
+      : length > maxDisplayNameLength ? texts.displayNameTooLong(maxDisplayNameLength) : '';
+    setDisplayNameError(nameError);
+    return yearValid && !nameError;
+  }
+
   const next = () => {
-    if (step === 4 && !validateYear()) return;
+    if (step === 4 && !validatePersonalDetails()) return;
     setSaveError('');
     setStep((s) => Math.min(5, s + 1));
   };
@@ -111,7 +124,7 @@ export function OnboardingWizard() {
     if (saving) return;
     setSaveError('');
 
-    if (!validateYear()) {
+    if (!validatePersonalDetails()) {
       setStep(4);
       return;
     }
@@ -129,6 +142,7 @@ export function OnboardingWizard() {
         sessions_per_week: freq,
         session_minutes: dur,
         birth_year: Number(year),
+        display_name: displayName.trim(),
         restriction_codes: restr.map((index) => profileRestrictions[index]),
         par_q_acknowledged: parQAcknowledged,
         self_test: skipTest ? null : {
@@ -270,8 +284,23 @@ export function OnboardingWizard() {
             {step === 4 && (
               <>
                 <div>
-                  <h1 className="h2">{texts.godRozhdeniya}</h1>
+                  <h1 className="h2">{texts.personalDetails}</h1>
                   <p className="muted small mt6">{texts.nuzhenChtobyPodobratBoleeOstorozhnuyuNagruzku}</p>
+                </div>
+                <div>
+                  <label className="label" htmlFor="displayName">{texts.displayNameLabel}</label>
+                  <input id="displayName" className="input" autoComplete="nickname" required
+                    maxLength={maxDisplayNameLength} value={displayName}
+                    onChange={(event) => {
+                      setDisplayName(event.target.value);
+                      setDisplayNameError('');
+                    }}
+                    aria-invalid={Boolean(displayNameError) || undefined}
+                    aria-describedby="displayNameHint" />
+                  <p className={displayNameError ? 'err' : 'hint'} id="displayNameHint"
+                    role={displayNameError ? 'alert' : undefined}>
+                    {displayNameError || texts.displayNameHint(maxDisplayNameLength)}
+                  </p>
                 </div>
                 <div>
                   <label className="label" htmlFor="yb">{texts.godRozhdeniya}</label>

@@ -1,4 +1,5 @@
 import { refreshSession } from '@/shared/api/session';
+import { localCalendarDate } from '@/shared/lib';
 import { texts } from '../texts';
 
 export const profileGoals = [
@@ -31,12 +32,14 @@ export type Questionnaire = {
   sessions_per_week: number;
   session_minutes: number;
   birth_year: number;
+  display_name: string | null;
   restriction_codes: ProfileRestriction[];
   par_q_acknowledged: boolean;
   fitness_level: number;
 };
 
-type QuestionnaireInput = Omit<Questionnaire, 'fitness_level'> & {
+type QuestionnaireInput = Omit<Questionnaire, 'fitness_level' | 'display_name'> & {
+  display_name: string;
   self_test: SelfTest | null;
 };
 
@@ -87,7 +90,7 @@ export function loadQuestionnaire() {
 export function saveQuestionnaire(payload: QuestionnaireInput) {
   return requestProfile<Questionnaire>({
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Local-Date': localCalendarDate() },
     body: JSON.stringify(payload),
   });
 }

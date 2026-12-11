@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { loadCurrentUser } from '@/features/authByEmail';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { GlobalSearch } from '@/features/globalSearch';
 import { MaintenanceBanner } from '@/features/maintenanceNotice';
@@ -15,6 +17,17 @@ export function ShellLayout() {
   const online = useOnline();
   const seg = segmentOf(pathname);
   const group = groupBySegment[seg];
+  const [displayName, setDisplayName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadCurrentUser(controller.signal).then((user) => {
+      if (!controller.signal.aborted) setDisplayName(user?.display_name ?? null);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const initial = displayName ? Array.from(displayName.toLocaleUpperCase('ru-RU'))[0] : null;
 
   const navLink = (n: (typeof navigationItems)[number]) => (
     <NavLink key={n.to} to={n.to} className={`${styles.navi}${group === n.group ? ` ${styles.on}` : ''}`} aria-current={group === n.group ? 'page' : undefined}>
@@ -62,10 +75,12 @@ export function ShellLayout() {
           <Link to={routes.banners} className="btn ghost icon sm hideP" aria-label={texts.uvedomleniya}>
             <Icon name="bell" />
           </Link>
-          <Link to={routes.profile} className="avatar" aria-label={texts.profil}>{texts.ak}</Link>
+          <Link to={routes.profile} className="avatar" aria-label={texts.profil}>
+            {initial ?? <Icon name="user" size="s" />}
+          </Link>
         </header>
         <ScrollMain>
-          <Outlet />
+          <Outlet context={displayName} />
         </ScrollMain>
       </LayoutFrame>
 

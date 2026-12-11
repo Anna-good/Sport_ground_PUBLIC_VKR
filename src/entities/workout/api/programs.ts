@@ -1,3 +1,4 @@
+import { localCalendarDate } from '@/shared/lib';
 import { refreshSession } from '@/shared/api/session';
 import { cache, cached, getOwner } from '@/shared/offline';
 import {
@@ -78,8 +79,10 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return response.json();
 }
 
-function json(method: 'POST' | 'PUT', body: object): RequestInit {
-  return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+function json(method: 'POST' | 'PUT', body: object, calendarDate?: string): RequestInit {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  if (calendarDate) headers.set('X-Local-Date', calendarDate);
+  return { method, headers, body: JSON.stringify(body) };
 }
 
 function canFallback(error: unknown) {
@@ -107,9 +110,9 @@ export async function prepareTrainingOffline(signal?: AbortSignal) {
   await storeOfflineBundle(bundle, await response.json());
   return true;
 }
-export const createProgramme = (venueId: number) => request<Programme>('', json('POST', { venue_id: venueId }));
+export const createProgramme = (venueId: number) => request<Programme>('', json('POST', { venue_id: venueId }, localCalendarDate()));
 export const changeProgrammeVenue = (id: number, venueId: number) =>
-  request<{ program: Programme; changes: string[] }>('/' + id + '/change-venue', json('POST', { venue_id: venueId }));
+  request<{ program: Programme; changes: string[] }>('/' + id + '/change-venue', json('POST', { venue_id: venueId }, localCalendarDate()));
 export async function getWorkout(id: string, signal?: AbortSignal) {
   const local = await localWorkout(id, false).catch(() => undefined);
   if (local) return local;

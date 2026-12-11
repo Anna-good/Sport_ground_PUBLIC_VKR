@@ -53,6 +53,7 @@ class UserProfile(Base):
     sessions_per_week: Mapped[int] = mapped_column()
     session_minutes: Mapped[int] = mapped_column()
     birth_year: Mapped[int] = mapped_column()
+    display_name: Mapped[str | None] = mapped_column(String(30))
     fitness_level: Mapped[int] = mapped_column(server_default="1")
     par_q_acknowledged: Mapped[bool] = mapped_column(
         Boolean,

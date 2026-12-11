@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from app.calendarDate import ClientDate
 from app.db import engine
 from app.exercises import generatorExercises
 from app.programGenerator import (
@@ -194,7 +195,7 @@ def prepareOffline(currentUser: CurrentUser):
 
 
 @router.post("", status_code=201, dependencies=protect, name="create_program")
-def createProgram(payload: VenueInput, currentUser: CurrentUser):
+def createProgram(payload: VenueInput, currentUser: CurrentUser, today: ClientDate):
     with engine.begin() as db:
         lockUser(db, currentUser.id)
         profile = profileFor(db, currentUser.id)
@@ -212,7 +213,7 @@ def createProgram(payload: VenueInput, currentUser: CurrentUser):
         titles = generatorExercises(db)
         if not titles:
             raise HTTPException(503, "Справочник упражнений ещё не загружен.")
-        start = date.today()
+        start = today
         data = buildProgram(profile, titles, venue["equipment"], start)
         if not any(session["items"] for session in data):
             raise HTTPException(409, "Для вашей анкеты на этой площадке нет подходящих упражнений.")
@@ -258,7 +259,7 @@ def createProgram(payload: VenueInput, currentUser: CurrentUser):
 
 
 @router.post("/{program_id}/change-venue", dependencies=protect, name="change_venue")
-def changeVenue(program_id: int, payload: VenueInput, currentUser: CurrentUser):
+def changeVenue(program_id: int, payload: VenueInput, currentUser: CurrentUser, today: ClientDate):
     with engine.begin() as db:
         lockUser(db, currentUser.id)
         program = currentProgram(db, currentUser.id)
@@ -269,7 +270,6 @@ def changeVenue(program_id: int, payload: VenueInput, currentUser: CurrentUser):
             return {"program": programResponse(db, program), "changes": []}
 
         profile = profileFor(db, currentUser.id)
-        today = date.today()
         level = difficultyLimit(profile, today)
         exercises = generatorExercises(db)
         byId = {exercise.id: exercise for exercise in exercises}

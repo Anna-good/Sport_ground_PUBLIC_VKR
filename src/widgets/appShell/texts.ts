@@ -17,5 +17,4 @@ export const texts = {
   trenirovkiSokhranyayutsyaNaUstroystveIOtpravyatsya: "Тренировки сохраняются на устройстве и отправятся позже.",
   netSeti: "Нет сети",
   sokhranyaemNaUstroystveOtpravimPozzhe: "Сохраняем на устройстве, отправим позже.",
-  ak: "АК",
 } as const;

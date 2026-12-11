@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.apiSecurity import requireAllowedOrigin
 from app.auth import passwordHasher
 from app.db import engine, settings
-from app.models import AuthSession, User
+from app.models import AuthSession, User, UserProfile
 from app.schemas import CurrentUserResponse, LoginRequest
 
 
@@ -206,7 +206,9 @@ def login(payload: LoginRequest, response: Response) -> CurrentUserResponse:
 @router.get("/api/me", response_model=CurrentUserResponse)
 def me(currentUser: CurrentUser, response: Response) -> CurrentUserResponse:
     response.headers["Cache-Control"] = "no-store"
-    return currentUser
+    with Session(engine) as db:
+        name = db.scalar(select(UserProfile.display_name).where(UserProfile.user_id == currentUser.id))
+    return currentUser.model_copy(update={"display_name": name})
 
 
 @router.post(

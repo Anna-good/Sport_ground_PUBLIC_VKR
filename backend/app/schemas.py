@@ -22,6 +22,7 @@ class LoginRequest(BaseModel):
 
 
 class CurrentUserResponse(BaseModel):
+    display_name: str | None = None
     id: int
     email: EmailStr
     role: str

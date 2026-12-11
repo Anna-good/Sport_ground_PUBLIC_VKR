@@ -1,11 +1,11 @@
-from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.calendarDate import ClientDate
 from app.db import engine
 from app.fitnessThresholds import fitnessThresholds
 from app.models import RestrictionType, User, UserProfile, UserRestriction
@@ -41,16 +41,10 @@ class ProfileInput(BaseModel):
     sessions_per_week: Annotated[int, Field(strict=True, ge=1, le=5)]
     session_minutes: Literal[20, 30, 45, 60]
     birth_year: Annotated[int, Field(strict=True, ge=1920)]
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
     restriction_codes: list[RestrictionCode] = Field(max_length=5)
     par_q_acknowledged: StrictBool
     self_test: SelfTest | None = None
-
-    @field_validator("birth_year")
-    @classmethod
-    def checkBirthYear(cls, value: int) -> int:
-        if value > date.today().year:
-            raise ValueError("Год рождения не может быть в будущем.")
-        return value
 
 
 class ProfileOutput(BaseModel):
@@ -58,6 +52,7 @@ class ProfileOutput(BaseModel):
     sessions_per_week: int
     session_minutes: int
     birth_year: int
+    display_name: str | None
     restriction_codes: list[RestrictionCode]
     par_q_acknowledged: bool
     fitness_level: int
@@ -80,6 +75,7 @@ def profileResponse(
         sessions_per_week=profile.sessions_per_week,
         session_minutes=profile.session_minutes,
         birth_year=profile.birth_year,
+        display_name=profile.display_name,
         restriction_codes=codes,
         par_q_acknowledged=profile.par_q_acknowledged,
         fitness_level=profile.fitness_level,
@@ -117,9 +113,12 @@ def getProfile(currentUser: CurrentUser, response: Response):
 def saveProfile(
     payload: ProfileInput,
     currentUser: CurrentUser,
+    today: ClientDate,
     response: Response,
 ):
     response.headers["Cache-Control"] = "no-store"
+    if payload.birth_year > today.year:
+        raise HTTPException(422, detail="Год рождения не может быть в будущем.")
     codes = sorted(set(payload.restriction_codes))
 
     with Session(engine) as db:
@@ -153,6 +152,7 @@ def saveProfile(
         profile.sessions_per_week = payload.sessions_per_week
         profile.session_minutes = payload.session_minutes
         profile.birth_year = payload.birth_year
+        profile.display_name = payload.display_name
         profile.par_q_acknowledged = payload.par_q_acknowledged
 
         if payload.self_test is not None:

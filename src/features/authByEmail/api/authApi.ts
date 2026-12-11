@@ -5,6 +5,7 @@ import { texts } from '../texts';
 export type CurrentUser = {
   id: number;
   email: string;
+  display_name: string | null;
   role: 'user' | 'content_admin' | 'customer_representative';
 };
 
@@ -65,12 +66,12 @@ export async function loginAccount(data: LoginData) {
 }
 
 
-function requestCurrentUser() {
-  return fetch('/api/me', { credentials: 'same-origin' });
+function requestCurrentUser(signal?: AbortSignal) {
+  return fetch('/api/me', { credentials: 'same-origin', signal });
 }
 
-export async function loadCurrentUser(): Promise<CurrentUser | null> {
-  let response = await requestCurrentUser();
+export async function loadCurrentUser(signal?: AbortSignal): Promise<CurrentUser | null> {
+  let response = await requestCurrentUser(signal);
 
   if (response.status === 401) {
     const refresh = await refreshSession();
@@ -83,7 +84,7 @@ export async function loadCurrentUser(): Promise<CurrentUser | null> {
       throw await apiError(refresh, texts.neUdalosObnovitSessiyu);
     }
 
-    response = await requestCurrentUser();
+    response = await requestCurrentUser(signal);
   }
 
   if (response.status === 401) {

@@ -1,4 +1,5 @@
 export const texts = {
+  greeting: (name: string) => `Привет, ${name}!`,
   // HomePage
   glavnaya: "Главная",
   neUdalosPodgotovitOflaynRezhimProverte: "Не удалось подготовить офлайн-режим. Проверьте связь и попробуйте снова.",

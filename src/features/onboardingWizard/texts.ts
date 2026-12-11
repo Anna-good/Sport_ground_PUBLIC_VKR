@@ -1,4 +1,9 @@
 export const texts = {
+  personalDetails: "О вас",
+  displayNameLabel: "Как к вам обращаться?",
+  displayNameRequired: "Введите имя или никнейм.",
+  displayNameTooLong: (limit: number) => `Введите не больше ${limit} символов.`,
+  displayNameHint: (limit: number) => `Имя или никнейм, до ${limit} символов.`,
   // OnboardingWizard
   otzhimaniyaRaz: "Отжимания, раз",
   prisedaniyaRaz: "Приседания, раз",

@@ -1,6 +1,6 @@
 import { Inline, Page, LoadingState } from '@/shared/ui';
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { getCurrentProgramme, prepareTrainingOffline, ProgrammeRequestError, type Programme } from '@/entities/workout';
 import { TodayPlan } from '@/widgets/todayPlan';
 import { WeekPlan } from '@/widgets/weekPlan';
@@ -9,8 +9,10 @@ import { syncEvent } from '@/shared/offline';
 import { routes } from '@/shared/config';
 import { usePageTitle, useMinimumLoading } from '@/shared/lib';
 import { texts } from '../texts';
+import { HomeDate } from './HomeDate';
 
 export function HomePage() {
+  const displayName = useOutletContext<string | null>();
   usePageTitle(texts.glavnaya);
   const { state } = useLocation();
   const changes: string[] = state?.venueChanges ?? [];
@@ -73,7 +75,11 @@ export function HomePage() {
   const next = programme?.sessions.find((session) => !session.completed_at && session.items.length > 0);
   return (
     <Page>
-      <h1 className="h1">{texts.moyaProgramma}</h1>
+      <header className="col g8">
+        <HomeDate />
+        {displayName && <p className="h3">{texts.greeting(displayName)}</p>}
+        <h1 className="h1">{texts.moyaProgramma}</h1>
+      </header>
       {!showLoading && error && <p role="alert">{error}</p>}
       {showLoading && <LoadingState message={texts.zagruzhaemProgrammu} />}
       {!showLoading && guest && <SessionPrompt message={texts.voyditeChtobyOtkrytSvoyuProgrammu} />}
