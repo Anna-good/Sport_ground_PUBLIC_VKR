@@ -2,7 +2,7 @@ import {
   cache, cached, editWorkout, getOwner, ownerWorkouts, readWorkout, rememberOwner,
   requestWorkoutSync, workoutKey, type StoredWorkout,
 } from '@/shared/offline';
-import type { PlannedExercise, Programme, WorkoutDetails } from '../api/programs';
+import type { PlannedExercise, Programme, WorkoutDetails, WorkoutHistoryEntry } from '../api/programs';
 import { texts } from '../texts';
 
 export type OfflineBundle = {
@@ -133,4 +133,52 @@ export async function updateLocalWorkout(
   });
   requestWorkoutSync();
   return written!.state;
+}
+
+export function mergeWorkoutHistory(
+  confirmed: WorkoutHistoryEntry[],
+  local: WorkoutHistoryEntry[],
+): WorkoutHistoryEntry[] {
+  const sessions = new Map(confirmed.map((entry) => [entry.session_id, entry]));
+  for (const entry of local) {
+    if (!sessions.has(entry.session_id)) sessions.set(entry.session_id, entry);
+  }
+  return [...sessions.values()].sort((a, b) =>
+    Date.parse(b.completed_at) - Date.parse(a.completed_at) || b.session_id - a.session_id,
+  );
+}
+
+export async function localWorkoutHistory(owner: number): Promise<WorkoutHistoryEntry[]> {
+  const drafts = await ownerWorkouts(owner) as Draft[];
+  return drafts.flatMap(({ state, snapshot }) => {
+    if (!state?.completed_at || state.rpe == null || !state.sets_done.length) return [];
+
+    const metrics = new Map<string, WorkoutHistoryEntry['metrics'][number]>();
+    const items = new Map(state.items.map((item) => [item.position, item]));
+    for (const fact of state.sets_done) {
+      const exercise = items.get(fact.position);
+      if (!exercise || exercise.exercise_id !== fact.exercise_id) continue;
+      const previous = metrics.get(fact.exercise_id);
+      metrics.set(fact.exercise_id, {
+        id: fact.exercise_id,
+        name: exercise.name,
+        unit: exercise.unit,
+        best: Math.max(fact.amount, previous?.best ?? 0),
+        volume: fact.amount + (previous?.volume ?? 0),
+      });
+    }
+
+    return [{
+      id: state.workout_id && state.workout_id > 0 ? state.workout_id : -state.id,
+      session_id: state.id,
+      title: state.title,
+      venue_name: state.venue_name,
+      completed_at: state.completed_at,
+      rpe: state.rpe,
+      minutes: Math.max(1, Math.round((Date.parse(state.completed_at) - Date.parse(snapshot.started_at)) / 60_000)),
+      pullups: metrics.get('pullups')?.best ?? null,
+      metrics: [...metrics.values()],
+      onDevice: true,
+    }];
+  });
 }

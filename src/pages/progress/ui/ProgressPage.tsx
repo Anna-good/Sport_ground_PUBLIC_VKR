@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { SessionPrompt } from '@/widgets/sessionPrompt';
-import { getWorkoutHistory, ProgrammeRequestError, type WorkoutHistoryEntry } from '@/entities/workout';
+import { getLocalWorkoutHistory, getWorkoutHistory, mergeWorkoutHistory, ProgrammeRequestError, type WorkoutHistoryEntry } from '@/entities/workout';
 import { WorkoutJournal } from '@/widgets/workoutJournal';
 import { syncEvent } from '@/shared/offline';
-import { usePageTitle, useMinimumLoading } from '@/shared/lib';
+import { usePageTitle } from '@/shared/lib';
 import { Inline, Page, SegmentedControl, BarChart, LoadingState } from '@/shared/ui';
 import { texts } from '../texts';
 
@@ -18,27 +18,59 @@ export function ProgressPage() {
   const [exercise, setExercise] = useState('');
 
   useEffect(() => {
-    const controller = new AbortController();
-    function load(event?: Event) {
-      if (event && !(event as CustomEvent).detail?.sent) return;
-      getWorkoutHistory(controller.signal).then((data) => {
-        setHistory(data);
+    let active = true;
+    let unauthorized = false;
+    let controller: AbortController | undefined;
+
+    function loadLocal() {
+      void getLocalWorkoutHistory().then((data) => {
+        if (active && !unauthorized && data) setHistory((previous) => mergeWorkoutHistory(previous ?? [], data));
+      }).catch(() => {});
+    }
+
+    function refresh() {
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      void getWorkoutHistory(request.signal).then((data) => {
+        if (request.signal.aborted) return;
+        unauthorized = false;
+        setHistory((previous) => mergeWorkoutHistory(data, previous?.filter((entry) => entry.onDevice) ?? []));
         setError('');
+        setGuest(false);
       }).catch((cause: unknown) => {
-      if (controller.signal.aborted) return;
-      if (cause instanceof ProgrammeRequestError && cause.status === 401) setGuest(true);
-      else setError(texts.neUdalosZagruzitZhurnal);
+        if (request.signal.aborted) return;
+        if (cause instanceof ProgrammeRequestError && cause.status === 401) {
+          unauthorized = true;
+          setHistory(undefined);
+          setGuest(true);
+        } else {
+          setError(texts.neUdalosZagruzitZhurnal);
+        }
       });
     }
-    load();
-    window.addEventListener(syncEvent, load);
+
+    function onUpdate(event: Event) {
+      const detail = (event as CustomEvent<{ sent: boolean }>).detail;
+      if (!detail) loadLocal();
+      if (detail?.sent) refresh();
+    }
+
+    loadLocal();
+    refresh();
+    window.addEventListener(syncEvent, onUpdate);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('online', refresh);
     return () => {
-      window.removeEventListener(syncEvent, load);
-      controller.abort();
+      active = false;
+      controller?.abort();
+      window.removeEventListener(syncEvent, onUpdate);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('online', refresh);
     };
   }, []);
 
-  const showLoading = useMinimumLoading(!history && !guest && !error);
+  const showLoading = !history && !guest && !error;
   const entries = history?.filter((item) => Date.parse(item.completed_at) >= Date.now() - days * 86_400_000) ?? [];
   const rated = entries.reduce((sum, entry) => sum + entry.rpe, 0);
   const exercises = new Map(entries.flatMap((entry) => entry.metrics.map((item) => [item.id, item.name] as const)));

@@ -2,7 +2,7 @@ import { localCalendarDate } from '@/shared/lib';
 import { refreshSession } from '@/shared/api/session';
 import { cache, cached, getOwner } from '@/shared/offline';
 import {
-  cachedWorkout, localWorkout, mergeDrafts, offlineProgramme,
+  cachedWorkout, localWorkout, localWorkoutHistory, mergeDrafts, mergeWorkoutHistory, offlineProgramme,
   storeOfflineBundle, updateLocalWorkout, type OfflineBundle,
 } from '../model/offlineWorkouts';
 import { texts } from '../texts';
@@ -184,16 +184,34 @@ export type WorkoutHistoryEntry = {
   rpe: number;
   minutes: number;
   pullups: number | null;
+  onDevice?: boolean;
   metrics: { id: string; name: string; unit: 'seconds' | 'reps'; best: number; volume: number }[];
 };
-export async function getWorkoutHistory(signal?: AbortSignal) {
+export { mergeWorkoutHistory };
+
+export async function getLocalWorkoutHistory(): Promise<WorkoutHistoryEntry[] | undefined> {
+  const owner = await getOwner().catch(() => null);
+  if (owner == null) return undefined;
+
+  const [history, drafts] = await Promise.all([
+    cached<WorkoutHistoryEntry[]>('history:' + owner).catch(() => undefined),
+    localWorkoutHistory(owner).catch(() => []),
+  ]);
+  if (await getOwner().catch(() => null) !== owner || (!history && !drafts.length)) return undefined;
+  return mergeWorkoutHistory(history ?? [], drafts);
+}
+
+export async function getWorkoutHistory(signal?: AbortSignal): Promise<WorkoutHistoryEntry[]> {
   const owner = await getOwner().catch(() => null);
   try {
-    const history = await request<WorkoutHistoryEntry[]>('/history', { signal });
-    if (owner != null) await cache('history:' + owner, history).catch(() => {});
-    return history;
+    const history = await request<WorkoutHistoryEntry[]>('/history', { signal, cache: 'no-store' });
+    if (owner == null || await getOwner().catch(() => null) !== owner) return history;
+
+    const drafts = await localWorkoutHistory(owner).catch(() => []);
+    await cache('history:' + owner, history).catch(() => {});
+    return mergeWorkoutHistory(history, drafts);
   } catch (error) {
     if (owner == null || !canFallback(error)) throw error;
-    return await cached<WorkoutHistoryEntry[]>('history:' + owner) ?? [];
+    return await getLocalWorkoutHistory() ?? [];
   }
 }
